@@ -7,7 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -49,8 +49,11 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --brand-blue: #0071e3;
+  --brand-blue-hover: #0077ed;
+  --brand-blue-active: #0066cc;
+  --background: #ffffff;
+  --foreground: #1d1d1f;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -60,11 +63,12 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: #6e6e73;
+  --subtle-foreground: #86868b;
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
+  --border: #d2d2d7;
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.87 0 0);
@@ -72,7 +76,9 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.875rem;
+  --surface: #f5f5f7;
+  --surface-hover: #ebebed;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -123,8 +129,83 @@
   }
   body {
     @apply bg-background text-foreground;
+
   }
   html {
     @apply font-sans;
   }
+  h1, h2, h3 {
+    letter-spacing: -0.045em;
+    font-weight: 700;
+  }
 }
+
+
+
+@keyframes island-expand {
+  0% {
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    transform: scale(0.9);
+    opacity: 0;
+  }
+
+  45% {
+    width: 268px;
+    height: 190px;
+    border-radius: 22px;
+    transform: scale(1);
+  }
+
+  75% {
+    width: 256px;
+    height: 170px;
+    border-radius: 22px;
+    opacity: 1;
+  }
+
+  100% {
+    width: 256px;
+    height: max-content;
+    border-radius: 22px;
+  }
+}
+
+@keyframes island-collapse {
+  0% {
+    width: 240px;
+    height: 190px;
+    border-radius: 22px;
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  35% {
+    width: 42px;
+    height: 42px;
+    opacity: 0;
+    
+  }
+
+  
+  
+
+  100% {
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.island-expand {
+  animation: island-expand 350ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.island-collapse {
+  animation: island-collapse 250ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+
