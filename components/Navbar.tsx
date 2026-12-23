@@ -6,6 +6,7 @@ import { Menu, X, LayoutGrid, Tag } from "lucide-react";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   useEffect(() => {
     const handleOpen = () => {
@@ -20,8 +21,8 @@ export default function Navbar() {
   const closeMenu = () => setIsOpen(false);
 
   return (
-    <nav className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+    <nav className="sticky top-0 z-50 w-full bg-secondary backdrop-blur-xl">
+      <div className="mx-auto flex h-12 max-w-7xl items-center justify-between px-6">
         <Link
           href="/"
           onClick={closeMenu}
@@ -50,8 +51,8 @@ export default function Navbar() {
             href="/analyze"
             className="
                     group inline-flex items-center gap-2
-                    rounded-full bg-background border
-                    px-5 py-2.5 text-sm font-semibold 
+                    
+                    px-5 py-2 text-sm font-semibold 
 
                     transition-all duration-200 ease-out
                     hover:translate-y-0.5
@@ -61,7 +62,7 @@ export default function Navbar() {
                     active:scale-[0.97]
                 "
           >
-            Explore Optimizer
+            Get Started
             <ChevronRight
               size={15}
               className="transition-transform duration-200 group-hover:translate-x-1"
@@ -69,17 +70,14 @@ export default function Navbar() {
           </Link>
         </div>
 
-
         <div className="relative md:hidden flex items-center">
-          
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
+              setHasInteracted(true);
               setIsOpen((prev) => !prev);
             }}
-            
-            
             className={`
                     relative z-50 flex h-10 w-10 items-center justify-center
                     rounded-full text-primary 
@@ -99,9 +97,14 @@ export default function Navbar() {
                     bg-white/95 p-2
                     shadow-[0_12px_40px_rgba(0,0,0,0.12)]
                     backdrop-blur-2xl
-                    ${isOpen ? "island-expand" : "island-collapse"}
+                    ${
+                      hasInteracted
+                        ? isOpen
+                          ? "island-expand"
+                          : "island-collapse"
+                        : "opacity-0 pointer-events-none"
+                    }
                     `}
-            
           >
             <div className={`flex flex-col gap-1 ${!isOpen ? "hidden" : ""}`}>
               <Link
@@ -164,7 +167,7 @@ export default function Navbar() {
                         active:scale-[0.98]
                         "
               >
-                Explore Optimizer
+                Get Started
                 <ChevronRight
                   size={17}
                   className="transition-transform duration-200 group-hover:translate-x-1 group-hover:translate-y-0.5"

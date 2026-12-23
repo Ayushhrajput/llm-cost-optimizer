@@ -54,6 +54,11 @@
   --brand-blue-active: #0066cc;
   --background: #ffffff;
   --foreground: #1d1d1f;
+  --gradient-start: #dceaff;
+  --gradient-middle: #c8dcff;
+  --gradient-end: #dceaff;
+
+  
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
