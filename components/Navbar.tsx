@@ -28,7 +28,7 @@ export default function Navbar() {
           className="flex items-center gap-2.5"
         >
           <span className="text-lg font-bold tracking-tight text-primary">
-            Meterline
+            Tokenwise
           </span>
         </Link>
 

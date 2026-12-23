@@ -1,7 +1,7 @@
 export default function Pricing() {
   return (
     <main>
-      <h1>How Meterline Works</h1>
+      <h1>Tokenwise Pricing</h1>
     </main>
   );
 }

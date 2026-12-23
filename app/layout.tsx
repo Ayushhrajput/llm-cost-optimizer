@@ -3,9 +3,9 @@ import "./globals.css";
 
 
 export const metadata: Metadata = {
-  title: "Meterline",
+  title: "Tokenwise",
   description:
-    "Optimize LLM workloads, compare model costs, and find opportunities to reduce your AI spending.",
+    "Analyze your LLM workloads, compare model pricing, and discover opportunities to reduce AI costs without compromising quality.",
 };
 
 export default function RootLayout({
