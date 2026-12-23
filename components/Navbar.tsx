@@ -34,7 +34,7 @@ export default function Navbar() {
 
         <div className="hidden items-center gap-8 md:flex">
           <Link
-            href="/how-it-works"
+            href="/#how-it-works"
             className="text-sm font-medium text-neutral-600 transition-colors hover:text-black"
           >
             How it works
@@ -105,7 +105,7 @@ export default function Navbar() {
           >
             <div className={`flex flex-col gap-1 ${!isOpen ? "hidden" : ""}`}>
               <Link
-                href="/how-it-works"
+                href="/#how-it-works"
                 onClick={closeMenu}
                 tabIndex={isOpen ? 0 : -1}
                 className="
