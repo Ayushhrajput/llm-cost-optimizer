@@ -1,21 +1,5 @@
 import type { ModelPricing } from "./pricing";
 
-export interface Model {
-  id: string;
-  name: string;
-  provider: string;
-
-  description?: string;
-
-  pricing: ModelPricing;
-
-  qualityTiers: {
-    taskType: TaskType;
-    tier: QualityTier;
-    source: string;
-  }[];
-}
-
 export type QualityTier =
   | "frontier"
   | "mid-tier"
@@ -28,3 +12,39 @@ export type TaskType =
   | "code-generation"
   | "rag-qa"
   | "agentic";
+
+export interface ModelCapabilities {
+  textInput: boolean;
+  imageInput: boolean;
+  audioInput: boolean;
+  videoInput: boolean;
+  textOutput: boolean;
+  reasoning: boolean;
+  functionCalling: boolean;
+  structuredOutputs: boolean;
+}
+
+export interface ModelQuality {
+  taskType: TaskType;
+  tier: QualityTier;
+  source: string;
+  lastEvaluated: string;
+}
+
+export type Provider = "openai" | "anthropic" | "gemini";
+export interface Model {
+  id: string;
+  name: string;
+  provider: Provider;
+
+  description?: string;
+
+  contextWindow: number;
+  maxOutputTokens: number;
+
+  capabilities: ModelCapabilities;
+
+  pricing: ModelPricing;
+
+  qualityTiers: ModelQuality[];
+}

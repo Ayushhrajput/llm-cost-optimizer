@@ -1,7 +1,11 @@
-export type PricingUnit =
-  | "USD_PER_MILLION_TOKENS"
-  | "USD_PER_THOUSAND_REQUESTS"
-  | "USD_PER_REQUEST";
+export type Currency = "USD";
+export type PricingUnit = "USD_PER_MILLION_TOKENS";
+
+export type CacheMode =
+  | "none"
+  | "implicit"
+  | "explicit";
+
 
 export interface TokenRates {
   input: number;
@@ -9,13 +13,15 @@ export interface TokenRates {
 }
 
 export interface CacheWriteRate {
-  duration: "5m" | "30m" | "1h" | "12h";
+  duration: string;
   price: number;
 }
 
+
 export interface PromptCachingPricing {
+  mode: Exclude<CacheMode, "none">;
   cachedInput: number;
-  writes: CacheWriteRate[];
+  writes?: CacheWriteRate[];
 }
 
 export interface BatchPricing {
@@ -23,15 +29,24 @@ export interface BatchPricing {
   output: number;
 }
 
+export interface PricingCondition {
+  name: string;
+  description: string;
+}
+
 export interface PricingMetadata {
   source: string;
   lastVerified: string;
+  effectiveFrom?: string;
+  effectiveUntil?: string;
 }
 
 export interface ModelPricing {
-  currency: "USD";
+  currency: Currency;
+  unit: PricingUnit;
   standard: TokenRates;
-  caching?: PromptCachingPricing;
+  caching: PromptCachingPricing;
   batch?: BatchPricing;
+  conditions?: PricingCondition[];
   metadata: PricingMetadata;
 }
