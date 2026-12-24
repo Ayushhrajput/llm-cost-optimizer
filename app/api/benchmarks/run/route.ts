@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { evaluateModels } from "@/lib/data/benchmarks/evaluate";
 
-export const runtime = "nodejs";
 
 const requestSchema = z.object({
   modelIds: z.array(z.string().min(1)).min(1).max(10),

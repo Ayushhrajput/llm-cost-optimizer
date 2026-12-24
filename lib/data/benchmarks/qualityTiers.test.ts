@@ -5,7 +5,7 @@ import type { Model } from "@/types/model";
 import type { BenchmarkResult } from "./types";
 
 const model = {
-  id: "model-a", name: "Model A", provider: "OpenAI",
+  id: "model-a", name: "Model A", provider: "openai",
   contextWindow: 1000, maxOutputTokens: 100,
   capabilities: {
     textInput: true, imageInput: false, audioInput: false, videoInput: false,

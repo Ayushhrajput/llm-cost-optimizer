@@ -4,7 +4,7 @@ import type { Model } from "@/types/model";
 
 function createModel(overrides: Partial<Model> = {}): Model {
   return {
-    id: "model-a", name: "Model A", provider: "OpenAI",
+    id: "model-a", name: "Model A", provider: "openai",
     contextWindow: 10000, maxOutputTokens: 1000,
     capabilities: {
       textInput: true, imageInput: false, audioInput: false, videoInput: false,

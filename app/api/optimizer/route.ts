@@ -5,7 +5,6 @@ import { getBenchmarkResults } from "@/lib/data/benchmarks/results";
 import { applyQualityTiers } from "@/lib/data/benchmarks/qualityTiers";
 import { optimizeWorkload } from "@/lib/optimizer/optimizeWorkload";
 
-export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   const parsed = workloadSchema.safeParse(await request.json().catch(() => null));
