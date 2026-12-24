@@ -4,7 +4,7 @@ export const geminiModels: Model[] = [
   {
     id: "gemini-4-carbon",
     name: "Gemini 4 Carbon",
-    provider: "Google",
+    provider: "gemini",
     description: "Advanced reasoning model for complex engineering and agentic workloads.",
 
     contextWindow: 1_000_000,
@@ -53,7 +53,7 @@ export const geminiModels: Model[] = [
   {
     id: "gemini-4-neon",
     name: "Gemini 4 Neon",
-    provider: "Google",
+    provider: "gemini",
     description: "Frontier-level intelligence with fast task completion.",
 
     contextWindow: 1_000_000,
@@ -102,7 +102,7 @@ export const geminiModels: Model[] = [
   {
     id: "gemini-4-hydrogen",
     name: "Gemini 4 Hydrogen",
-    provider: "Google",
+    provider: "gemini",
     description: "Efficient model for everyday coding and agentic workloads.",
 
     contextWindow: 1_000_000,

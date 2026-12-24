@@ -4,7 +4,7 @@ export const openaiModels: Model[] = [
   {
     id: "gpt-6.3-astra",
     name: "GPT-6.3 Astra",
-    provider: "OpenAI",
+    provider: "openai",
     description: "Flagship model for complex reasoning and coding.",
 
     contextWindow: 1_050_000,
@@ -56,7 +56,7 @@ export const openaiModels: Model[] = [
   {
     id: "gpt-6.2-sol",
     name: "GPT-6.2 Sol",
-    provider: "OpenAI",
+    provider: "openai",
     description: "Balanced model for everyday tasks and agents.",
 
     contextWindow: 1_050_000,
@@ -108,7 +108,7 @@ export const openaiModels: Model[] = [
   {
     id: "gpt-6.1-terra",
     name: "GPT-6.1 Terra",
-    provider: "OpenAI",
+    provider: "openai",
     description: "Efficient model for visual reasoning and writing.",
 
     contextWindow: 1_050_000,
@@ -160,7 +160,7 @@ export const openaiModels: Model[] = [
   {
     id: "gpt-6-luna",
     name: "GPT-6 Luna",
-    provider: "OpenAI",
+    provider: "openai",
     description: "Cost-efficient model for focused, high-volume tasks.",
 
     contextWindow: 1_050_000,
