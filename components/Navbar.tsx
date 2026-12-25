@@ -21,7 +21,7 @@ export default function Navbar() {
   const closeMenu = () => setIsOpen(false);
 
   return (
-    <nav className="sticky top-0 z-50 w-full bg-secondary backdrop-blur-xl">
+    <nav className="sticky top-0 z-50 w-full bg-white/60 backdrop-blur-xl">
       <div className="mx-auto flex h-12 max-w-7xl items-center justify-between px-6">
         <Link
           href="/"

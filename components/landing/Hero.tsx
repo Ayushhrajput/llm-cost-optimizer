@@ -4,7 +4,8 @@ import { ArrowUpRight } from "lucide-react";
 export default function Hero() {
   return (
     <section className=" overflow-hidden bg-secondary">
-      <div className=" mx-auto mt-20 flex w-[calc(100%-32px)] max-w-5xl flex-col items-center  bg-white shadow-inner rounded-[40px] px-6 py-24 text-center ">
+      <div className="py-20 bg-linear-to-b from-[var(--gradient-start)] via-[var(--gradient-end)] to-[var(--secondary)]">
+          <div className=" mx-auto  flex w-[calc(100%-32px)] max-w-5xl flex-col items-center  bg-white to-[var(--gradient-end)] shadow-inner rounded-[40px] px-6 py-24 text-center ">
         <h1 className="max-w-4xl text-[42px] font-medium  tracking-tight text-primary sm:text-6xl md:text-[76px]">
           Reduce Your LLM Costs.
           <br />
@@ -29,8 +30,10 @@ export default function Hero() {
           </Link>
         </div>
       </div>
+      </div>
+      
 
-      <div className=" mx-auto  max-w-7xl px-6 pb-24 pt-40 text-center">
+      <div className=" mx-auto  max-w-7xl px-6 pb-24 pt-20 text-center">
         <p className="text-xs font-medium tracking-tight text-gray-400">
           THE SMARTER WAY TO USE AI
         </p>

@@ -22,12 +22,12 @@ export default function WorkspaceLayout({
 
       <div
         className={`min-h-screen transition-[padding] duration-300 ease-in-out ${
-          collapsed ? "lg:pl-[76px]" : "lg:pl-[248px]"
+          collapsed ? "" : "lg:pl-[160px]"
         }`}
       >
         
 
-        <main className="mx-auto max-w-[1440px] ml-20 px-5  py-8 sm:px-8 lg:px-10">
+        <main className="mx-auto max-w-[1440px] md:ml-20 px-5  py-10 sm:px-8 ">
           {children}
         </main>
       </div>
