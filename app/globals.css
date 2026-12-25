@@ -57,7 +57,13 @@
   --gradient-start: #dceaff;
   --gradient-middle: #c8dcff;
   --gradient-end: #dceaff;
-
+  --brand-purple: #af52de;
+  --brand-pink: #ff2d55;
+  --brand-red: #ff3b30;
+  --brand-orange: #ff9500;
+  --brand-yellow: #ffcc00;
+  --brand-teal: #5ac8fa;
+  --brand-cyan: #32ade6;
   
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
