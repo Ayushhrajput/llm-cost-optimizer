@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Check,
+  AlertCircle
 } from "lucide-react";
 import { models } from "@/lib/data/models";
 import type { TaskType } from "@/types/model";
@@ -127,7 +128,7 @@ export default function Analyzer() {
         }
       }
     } catch {
-      throw error
+      // Ignore malformed local drafts and keep the editable default workload.
     }
   }, []);
 
@@ -613,19 +614,24 @@ export default function Analyzer() {
       )}
 
       {error && (
-        <p
-          role="alert"
-          className="mt-4 rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-        >
-          {error}
-        </p>
-      )}
+  <div
+    role="alert"
+    className="mt-4 flex items-start gap-3 rounded-2xl bg-[#ff3b30]/[0.08] px-4 py-3.5 text-sm text-[#d70015] dark:bg-[#ff453a]/[0.12] dark:text-[#ff6961]"
+  >
+    <AlertCircle className="mt-0.5 size-4 shrink-0" />
+    <p className="leading-relaxed">{error}</p>
+  </div>
+)}
 
-      {notice && (
-        <p className="mt-4 rounded-xl border border-warning-foreground/20 bg-warning px-4 py-3 text-sm text-warning-foreground">
-          {notice}
-        </p>
-      )}
+{notice && (
+  <div
+    role="status"
+    className="mt-4 flex items-start gap-3 rounded-2xl bg-[#ff9f0a]/[0.10] px-4 py-3.5 text-sm text-[#9a6700] dark:bg-[#ff9f0a]/[0.12] dark:text-[#ffca70]"
+  >
+    <Info className="mt-0.5 size-4 shrink-0" />
+    <p className="leading-relaxed">{notice}</p>
+  </div>
+)}
 
       {mode === "manual" && (
         <div className="mt-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">

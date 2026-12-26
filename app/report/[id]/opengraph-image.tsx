@@ -1,4 +1,3 @@
-
 import { ImageResponse } from "next/og";
 import { getSupabaseAdmin } from "@/lib/supabase/supabase";
 
@@ -23,9 +22,8 @@ export default async function Image({
 
     savings = Number(data?.report?.result?.annualSavings) || 0;
   } catch {
-    // Keep the default savings value if report lookup fails.
+    throw Error
   }
-
   return new ImageResponse(
     (
       <div
@@ -41,7 +39,7 @@ export default async function Image({
         }}
       >
         <div style={{ fontSize: 32, color: "#0071e3", fontWeight: 700 }}>
-          METERLINE
+          Tokenwise
         </div>
 
         <div style={{ fontSize: 54, fontWeight: 700, marginTop: 35 }}>

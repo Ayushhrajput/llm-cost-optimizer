@@ -24,8 +24,7 @@ async function enforceBudget(ip:string) {
   const dailyKey=`intake:global:${day}`;
   const dailyCount=await redis.incr(dailyKey);
   if(dailyCount===1) await redis.expire(dailyKey,90_000);
-  // 50 calls/day × max 6k chars and 1,800 output tokens keeps the
-  // low-cost nano extraction budget far below the $5/day ceiling.
+
   return dailyCount<=50;
 }
 

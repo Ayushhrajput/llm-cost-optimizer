@@ -274,9 +274,6 @@ function optimizeWorkloadLine(
   const batchSavings = modelOnlyCost - batchCost;
   const cachingSavings = batchCost - cachingCost;
 
-  // Routing is modeled only for low-risk classification/extraction and summarisation:
-  // 20% of requests are treated as "easy" and sent to the cheapest model that still
-  // satisfies the selected quality floor. Other tasks are not routed by default.
   let routedCost = cachingCost;
   if (["classification-extraction", "summarisation"].includes(line.taskType) &&
       line.qualityRequirement !== "must-stay-frontier") {
@@ -291,8 +288,7 @@ function optimizeWorkloadLine(
     }
   }
   const routingSavings = cachingCost-routedCost;
-  // Meterline committed-capacity scenario is an assumed additional 20% discount
-  // applied once, after model, batch, cache and routing choices.
+  
   const committedCapacitySavings = routedCost*0.2;
   const optimizedCost = routedCost-committedCapacitySavings;
   const monthlySavings = currentCost-optimizedCost;
