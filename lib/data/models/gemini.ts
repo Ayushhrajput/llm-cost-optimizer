@@ -33,7 +33,6 @@ export const geminiModels: Model[] = [
       caching: {
         mode: "implicit",
         cachedInput: 0.2,
-        writes: [],
       },
 
       batch: {
@@ -82,7 +81,6 @@ export const geminiModels: Model[] = [
       caching: {
         mode: "implicit",
         cachedInput: 0.15,
-        writes: [],
       },
 
       batch: {
@@ -131,7 +129,6 @@ export const geminiModels: Model[] = [
       caching: {
         mode: "implicit",
         cachedInput: 0.075,
-        writes: [],
       },
 
       batch: {

@@ -18,11 +18,9 @@ export interface CacheWriteRate {
 }
 
 
-export interface PromptCachingPricing {
-  mode: Exclude<CacheMode, "none">;
-  cachedInput: number;
-  writes?: CacheWriteRate[];
-}
+export type PromptCachingPricing =
+  | { mode: "implicit"; cachedInput: number }
+  | { mode: "explicit"; cachedInput: number; writes: CacheWriteRate[] };
 
 export interface BatchPricing {
   input: number;
@@ -41,11 +39,16 @@ export interface PricingMetadata {
   effectiveUntil?: string;
 }
 
+export interface NoCachingPricing {
+  mode: "none";
+  cachedInput: 0;
+}
+
 export interface ModelPricing {
   currency: Currency;
   unit: PricingUnit;
   standard: TokenRates;
-  caching: PromptCachingPricing;
+  caching: PromptCachingPricing | NoCachingPricing;
   batch?: BatchPricing;
   conditions?: PricingCondition[];
   metadata: PricingMetadata;

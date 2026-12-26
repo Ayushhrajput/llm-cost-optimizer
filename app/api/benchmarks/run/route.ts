@@ -13,7 +13,7 @@ const requestSchema = z.object({
 
 export async function POST(request: NextRequest) {
   const secret = process.env.BENCHMARK_RUNNER_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (process.env.BENCHMARK_RUNNER_ENABLED !== "true" || !secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

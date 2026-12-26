@@ -13,7 +13,7 @@ const invalidModels = models.filter((model) => {
     standard.input,
     standard.output,
     caching?.cachedInput,
-    ...(caching?.writes ?? []).map((write) => write.price),
+    ...(caching?.mode === "explicit" ? caching.writes.map((write) => write.price) : []),
     batch?.input,
     batch?.output,
   ];
@@ -38,7 +38,7 @@ console.log("Duplicate IDs:", duplicateIds);
 console.log("Invalid models:", invalidModels);
 
 if (
-  models.length !== 9 ||
+  models.length !== 18 ||
   duplicateIds.length > 0 ||
   invalidModels.length > 0
 ) {

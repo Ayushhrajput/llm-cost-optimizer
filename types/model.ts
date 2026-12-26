@@ -31,9 +31,18 @@ export interface ModelQuality {
   lastEvaluated: string;
 }
 
-export type Provider = "openai" | "anthropic" | "gemini";
+export type Provider = "openai" | "anthropic" | "gemini" | "mistral" | "deepseek" | "groq";
+export interface ModelBenchmarkEvidence {
+  name: string;
+  score?: number;
+  version: string;
+  url: string;
+  note: string;
+}
+
 export interface Model {
   id: string;
+  benchmarkEvidence?: ModelBenchmarkEvidence;
   name: string;
   provider: Provider;
 

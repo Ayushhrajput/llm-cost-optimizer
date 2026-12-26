@@ -15,6 +15,9 @@ export async function evaluateModelTask(modelId: string, taskType: TaskType): Pr
 
   const provider: Provider = model.provider;
   const adapter = providerAdapters[provider];
+  if (!adapter) {
+    throw new Error(`Live benchmark adapter for ${provider} is not configured. Normal recommendations use published benchmark evidence and require no provider API key.`);
+  }
   const cases = benchmarkDatasets[taskType];
   if (!cases?.length) throw new Error(`No benchmark cases for task: ${taskType}`);
 

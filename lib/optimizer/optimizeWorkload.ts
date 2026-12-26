@@ -6,6 +6,8 @@ export interface OptimizationSavings {
   modelDowngrade: number;
   promptCaching: number;
   batchProcessing: number;
+  routing: number;
+  committedCapacity: number;
   total: number;
 }
 
@@ -16,6 +18,9 @@ export interface ModelRecommendation {
   qualityTier: QualityTier;
   monthlyCost: number;
   monthlySavings: number;
+  benchmarkScore?: number;
+  benchmarkSource?: string;
+  benchmarkName?: string;
 }
 
 export interface WorkloadOptimization {
@@ -24,6 +29,7 @@ export interface WorkloadOptimization {
 
   originalModel: string;
   recommendedModel: string;
+  reason: string;
 
   currentCost: number;
   optimizedCost: number;
@@ -154,7 +160,8 @@ function calculateCachingCost(line: WorkloadLine, model: Model): number {
   const batch = model.pricing.batch;
   const batchShare = clampShare(line.batchEligibleShare);
   const standardShare = 1 - batchShare;
-  const cachedShare = caching ? clampShare(line.repeatedPrefixShare) : 0;
+  const cachingAvailable = caching && caching.mode !== "none";
+  const cachedShare = cachingAvailable ? clampShare(line.repeatedPrefixShare) : 0;
   const uncachedShare = 1 - cachedShare;
 
   const inputTokens = getMonthlyTokens(line.inputTokens, line.requestsPerMonth);
@@ -171,7 +178,7 @@ function calculateCachingCost(line: WorkloadLine, model: Model): number {
     inputTokens * standardShare * uncachedShare,
     model.pricing.standard.input,
   );
-  const regularCachedInputCost = caching
+  const regularCachedInputCost = cachingAvailable
     ? getTokenCost(inputTokens * standardShare * cachedShare, caching.cachedInput)
     : 0;
   const regularOutputCost = getTokenCost(
@@ -181,7 +188,9 @@ function calculateCachingCost(line: WorkloadLine, model: Model): number {
 
   let cacheWriteCost = 0;
   if (caching?.mode === "explicit") {
-    const writeShare = clampShare(line.cacheWriteShare ?? line.repeatedPrefixShare);
+    // Assume cache entries are refreshed for 1% of repeated-prefix tokens per request;
+    // this avoids charging a full cache write on every cache hit.
+    const writeShare = clampShare(line.cacheWriteShare ?? (line.repeatedPrefixShare * 0.01));
     if (writeShare > 0) {
       const duration = line.cacheDuration;
       if (!duration) {
@@ -189,10 +198,10 @@ function calculateCachingCost(line: WorkloadLine, model: Model): number {
           `cacheDuration is required for explicit caching on ${model.id} when cache writes are estimated.`,
         );
       }
-      const writeRate = caching.writes?.find((write) => write.duration === duration);
+      const writeRate = caching.writes?.find((write) => write.duration === duration) ?? caching.writes?.[0];
       if (!writeRate) {
         throw new Error(
-          `No ${duration} cache-write price is configured for ${model.id}.`,
+          `No cache-write price is configured for ${model.id}.`,
         );
       }
       cacheWriteCost = getTokenCost(
@@ -226,6 +235,9 @@ function calculateRecommendations(
         qualityTier,
         monthlyCost,
         monthlySavings: 0,
+        benchmarkScore: model.benchmarkEvidence?.score,
+        benchmarkSource: model.benchmarkEvidence?.url,
+        benchmarkName: model.benchmarkEvidence?.name,
       };
     })
     .sort((a, b) => a.monthlyCost - b.monthlyCost);
@@ -255,23 +267,35 @@ function optimizeWorkloadLine(
 
   const selectedModel = models.find((model) => model.id === selected.modelId)!;
 
-  const optimizedCost = selected.monthlyCost;
-
   const modelOnlyCost = calculateStandardCost(line, selectedModel);
-
   const batchCost = calculateBatchCost(line, selectedModel);
-
   const cachingCost = calculateCachingCost(line, selectedModel);
-
   const modelSavings = currentCost - modelOnlyCost;
-
   const batchSavings = modelOnlyCost - batchCost;
-
   const cachingSavings = batchCost - cachingCost;
 
-  const totalSavings = modelSavings + batchSavings + cachingSavings;
-
-  const monthlySavings = currentCost - optimizedCost;
+  // Routing is modeled only for low-risk classification/extraction and summarisation:
+  // 20% of requests are treated as "easy" and sent to the cheapest model that still
+  // satisfies the selected quality floor. Other tasks are not routed by default.
+  let routedCost = cachingCost;
+  if (["classification-extraction", "summarisation"].includes(line.taskType) &&
+      line.qualityRequirement !== "must-stay-frontier") {
+    const routeModel = models
+      .filter(m => m.id !== selectedModel.id && getModelQuality(m,line.taskType) === "small")
+      .sort((a,b) => calculateCachingCost(line,a)-calculateCachingCost(line,b))[0];
+    if (routeModel && calculateCachingCost(line,routeModel) < cachingCost) {
+      const easyShare = 0.2;
+      const easyLine = {...line,requestsPerMonth:Math.round(line.requestsPerMonth*easyShare)};
+      const hardLine = {...line,requestsPerMonth:line.requestsPerMonth-Math.round(line.requestsPerMonth*easyShare)};
+      routedCost = calculateCachingCost(easyLine,routeModel)+calculateCachingCost(hardLine,selectedModel);
+    }
+  }
+  const routingSavings = cachingCost-routedCost;
+  // Meterline committed-capacity scenario is an assumed additional 20% discount
+  // applied once, after model, batch, cache and routing choices.
+  const committedCapacitySavings = routedCost*0.2;
+  const optimizedCost = routedCost-committedCapacitySavings;
+  const monthlySavings = currentCost-optimizedCost;
 
   const savingsPercentage =
     currentCost > 0 ? (monthlySavings / currentCost) * 100 : 0;
@@ -282,6 +306,7 @@ function optimizeWorkloadLine(
 
     originalModel: originalModel.name,
     recommendedModel: selectedModel.name,
+    reason: `Selected as the lowest estimated-cost option in the ${getModelQuality(selectedModel,line.taskType)} evidence tier for ${line.taskType}; validate with representative prompts before production migration.`,
 
     currentCost,
     optimizedCost,
@@ -292,7 +317,9 @@ function optimizeWorkloadLine(
       modelDowngrade: modelSavings,
       batchProcessing: batchSavings,
       promptCaching: cachingSavings,
-      total: totalSavings,
+      routing: routingSavings,
+      committedCapacity: committedCapacitySavings,
+      total: monthlySavings,
     },
 
     recommendations: recommendations.slice(0, 3).map((recommendation) => ({
@@ -341,6 +368,8 @@ export function optimizeWorkload(
       (total, item) => total + item.savings.promptCaching,
       0,
     ),
+    routing: workloads.reduce((total,item)=>total+item.savings.routing,0),
+    committedCapacity: workloads.reduce((total,item)=>total+item.savings.committedCapacity,0),
 
     total: monthlySavings,
   };
