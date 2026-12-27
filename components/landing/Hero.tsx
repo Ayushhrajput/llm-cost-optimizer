@@ -33,7 +33,7 @@ export default function Hero() {
       </div>
       
 
-      <div className=" mx-auto  max-w-7xl px-6 pb-24 pt-20 text-center">
+      <div className=" mx-auto  max-w-7xl px-6 pb-24  text-center">
         <p className="text-xs font-medium tracking-tight text-gray-400">
           THE SMARTER WAY TO USE AI
         </p>

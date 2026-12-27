@@ -20,8 +20,21 @@ export async function POST(req:Request){
   if(re||!report)throw new Error(re?.message??"Could not save report.");
   const {error:le}=await db.from("optimizer_leads").insert({report_id:report.id,email,company:company||null,role:role||null,spend_band:spendBand||null,price_alert_opt_in:!!priceAlert,capacity_consultation_opt_in:!!capacityConsultation});
   if(le){await db.from("optimizer_reports").delete().eq("id",report.id);throw new Error(le.message);}
-  const url=`${process.env.NEXT_PUBLIC_APP_URL??new URL(req.url).origin}/report/${report.public_id}`;let emailSent=false;
-  if(process.env.RESEND_API_KEY&&process.env.RESEND_FROM_EMAIL){const resend=new Resend(process.env.RESEND_API_KEY);const sent=await resend.emails.send({from:process.env.RESEND_FROM_EMAIL,to:email,subject:"Your LLM cost optimization report",html:`<p>Your report is ready.</p><p><a href="${url}">View and share your report</a></p><p>The public report excludes your email and company details.</p>`});emailSent=!sent.error;}
+  const baseUrl=(process.env.NEXT_PUBLIC_APP_URL??new URL(req.url).origin).replace(/\/+$/, "");const url=`${baseUrl}/report/${report.public_id}`;let emailSent=false;
+  if(process.env.RESEND_API_KEY&&process.env.RESEND_FROM_EMAIL){
+    const resend=new Resend(process.env.RESEND_API_KEY);
+    try {
+      const sent=await resend.emails.send({
+        from:process.env.RESEND_FROM_EMAIL,
+        to:email,
+        subject:"Your LLM cost optimization report",
+        html:`<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;color:#1d1d1f;line-height:1.6"><h1 style="font-size:22px">Your report is ready</h1><p>Your LLM cost optimization report has been saved. Use the link below to view or share the public version.</p><p><a href="${url}" style="display:inline-block;padding:12px 18px;border-radius:999px;background:#0071e3;color:#fff;text-decoration:none">View report</a></p><p style="font-size:12px;color:#6e6e73">Your email and company details are not included in the public report.</p></div>`,
+      });
+      emailSent=!sent.error;
+    } catch {
+      emailSent=false;
+    }
+  }
   return NextResponse.json({success:true,url,emailSent});
  }catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Could not save report."},{status:503});}
 }

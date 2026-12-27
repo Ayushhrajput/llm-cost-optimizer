@@ -3,7 +3,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import AppSidebar from "@/components/AppSidebar";
-import Link from "next/link";
 
 export default function WorkspaceLayout({
   children,
@@ -22,12 +21,12 @@ export default function WorkspaceLayout({
 
       <div
         className={`min-h-screen transition-[padding] duration-300 ease-in-out ${
-          collapsed ? "" : "lg:pl-[160px]"
+          collapsed ? "md:pl-[68px]" : "md:pl-[248px]"
         }`}
       >
         
 
-        <main className="mx-auto max-w-[1440px] md:ml-20 px-5  py-10 sm:px-8 ">
+        <main className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8">
           {children}
         </main>
       </div>

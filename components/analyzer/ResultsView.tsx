@@ -6,7 +6,6 @@ import {
   Download,
   Share2,
   TrendingDown,
-  FileText,
   AlertCircle,
 } from "lucide-react";
 type Snapshot = { workload: any; result: any; createdAt: string };
@@ -36,79 +35,64 @@ export default function ResultsView() {
     } catch {}
   }, []);
   const handleDownloadPDF = async () => {
-    const element = document.getElementById("report-content");
-    if (!element || downloadingPdf) return;
-
+    if (!data || downloadingPdf) return;
     setDownloadingPdf(true);
     try {
-      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-        import("html2canvas"),
-        import("jspdf"),
-      ]);
-
-      const canvas = await html2canvas(element, {
-        scale: Math.min(window.devicePixelRatio || 1, 2),
-        useCORS: true,
-        backgroundColor: "#ffffff",
-        ignoreElements: (node) =>
-          node instanceof HTMLElement && node.hasAttribute("data-pdf-exclude"),
-      });
-
-      const pdf = new jsPDF({
-        orientation: "portrait",
-        unit: "mm",
-        format: "a4",
-      });
+      const { jsPDF } = await import("jspdf");
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
-      const pageCanvasHeight = Math.floor(
-        (canvas.width * pageHeight) / pageWidth,
-      );
-      let offsetY = 0;
-      let page = 0;
-
-      while (offsetY < canvas.height) {
-        const sliceHeight = Math.min(pageCanvasHeight, canvas.height - offsetY);
-        const pageCanvas = document.createElement("canvas");
-        pageCanvas.width = canvas.width;
-        pageCanvas.height = sliceHeight;
-
-        const context = pageCanvas.getContext("2d");
-        if (!context) throw new Error("Could not prepare the PDF page.");
-
-        context.fillStyle = "#ffffff";
-        context.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
-        context.drawImage(
-          canvas,
-          0,
-          offsetY,
-          canvas.width,
-          sliceHeight,
-          0,
-          0,
-          canvas.width,
-          sliceHeight,
-        );
-
-        if (page > 0) pdf.addPage();
-        const imageHeight = (sliceHeight * pageWidth) / canvas.width;
-        pdf.addImage(
-          pageCanvas.toDataURL("image/jpeg", 0.92),
-          "JPEG",
-          0,
-          0,
-          pageWidth,
-          imageHeight,
-        );
-
-        offsetY += sliceHeight;
-        page += 1;
+      const margin = 16;
+      const contentWidth = pageWidth - margin * 2;
+      let y = 18;
+      const addPageIfNeeded = (height = 8) => {
+        if (y + height > pageHeight - margin) { pdf.addPage(); y = 18; }
+      };
+      const write = (value: unknown, size = 10, bold = false, color: [number, number, number] = [29, 29, 31]) => {
+        const text = String(value ?? "");
+        pdf.setFont("helvetica", bold ? "bold" : "normal");
+        pdf.setFontSize(size);
+        pdf.setTextColor(...color);
+        const lines = pdf.splitTextToSize(text, contentWidth);
+        const height = lines.length * (size * 0.42) + 2;
+        addPageIfNeeded(height);
+        pdf.text(lines, margin, y);
+        y += height;
+      };
+      const moneyText = (value: number) => money(value);
+      write("TOKENWISE", 9, true, [0, 113, 227]);
+      write("LLM cost optimization report", 20, true);
+      write(`Generated ${new Date(data.createdAt).toLocaleString()}`, 9, false, [110, 110, 115]);
+      y += 5;
+      const result = data.result;
+      write(`Current monthly spend: ${moneyText(result.currentMonthlyCost)}`, 12, true);
+      write(`Optimized monthly spend: ${moneyText(result.optimizedMonthlyCost)}`, 12, true);
+      write(`Potential monthly savings: ${moneyText(result.monthlySavings)}`, 12, true, [22, 132, 91]);
+      write(`Potential annual savings: ${moneyText(result.annualSavings)}`, 12, true, [22, 132, 91]);
+      y += 5;
+      write("Workload breakdown", 15, true);
+      for (const [index, row] of (result.workloads ?? []).entries()) {
+        addPageIfNeeded(30);
+        write(`Workload ${index + 1} · ${row.taskType}`, 11, true);
+        write(`${row.originalModel} → ${row.recommendedModel}`, 10, true);
+        write(`Current: ${moneyText(row.currentCost)} · Optimized: ${moneyText(row.optimizedCost)} · Savings: ${moneyText(row.monthlySavings)} / month`, 9);
+        write(row.reason || "Recommendation based on the selected quality tier and model pricing.", 9);
+        const input = data.workload.lines?.find((line: any) => line.id === row.workloadId);
+        if (input) write(`${Number(input.requestsPerMonth).toLocaleString()} requests/month · ${Number(input.inputTokens).toLocaleString()} input tokens · ${Number(input.outputTokens).toLocaleString()} output tokens`, 8, false, [110, 110, 115]);
+        y += 3;
       }
-
+      write("Savings by lever", 15, true);
+      for (const [key, value] of Object.entries(result.savings ?? {})) {
+        if (key === "total") continue;
+        write(`${key.replace(/([A-Z])/g, " $1")}: ${moneyText(Number(value))} / month`, 9);
+      }
+      y += 5;
+      write("Assumptions", 12, true);
+      write("Estimates use the model catalog and pricing snapshot included with this project. Validate recommended models against your own evaluation set before production migration. Committed-capacity savings, where shown, assume a flat 20% discount and are not a quote.", 8);
       pdf.save("Tokenwise-cost-analysis.pdf");
     } catch (error) {
       console.error("PDF export failed:", error);
-      window.alert("Couldn't generate the PDF. Please try again.");
+      setSaveError("PDF export failed. Please try again or use your browser's Print → Save as PDF.");
     } finally {
       setDownloadingPdf(false);
     }
@@ -193,11 +177,18 @@ export default function ResultsView() {
         </div>
         <div className="flex gap-2" data-pdf-exclude>
           <button
-            onClick={() => navigator.clipboard.writeText(location.href)}
-            className="inline-flex items-center gap-2 rounded-full  bg-card px-4 py-2.5 text-xs font-semibold"
+            onClick={async () => {
+              if (!savedUrl) {
+                document.getElementById("save-report")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                return;
+              }
+              if (navigator.share) await navigator.share({ title: "My Tokenwise report", url: savedUrl });
+              else await navigator.clipboard.writeText(savedUrl);
+            }}
+            className="inline-flex items-center gap-2 rounded-full bg-card px-4 py-2.5 text-xs font-semibold"
           >
             <Share2 size={14} />
-            Copy link
+            {savedUrl ? "Share report" : "Save to share"}
           </button>
           <button
             onClick={handleDownloadPDF}
@@ -359,7 +350,7 @@ export default function ResultsView() {
         </div>
       </section>
       {r.monthlySavings > 1000 ? (
-        <section className="mt-6 rounded-3xl border border-[var(--brand-blue)]/20 bg-[var(--brand-blue)]/5 p-6">
+        <section className="mt-6 rounded-3xl   p-6">
           <p className="text-xs font-semibold uppercase tracking-[.14em] text-[var(--brand-blue)]">
             High-savings opportunity
           </p>
@@ -367,7 +358,7 @@ export default function ResultsView() {
             Your estimate exceeds $1,000/month.
           </h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Tokenwise committed-capacity scenario is modeled as an additional
+            Meterline committed-capacity scenario is modeled as an additional
             20% discount after the other levers. Treat this as an indicative
             scenario, not a quote.
           </p>
@@ -399,9 +390,9 @@ export default function ResultsView() {
           </p>
         </section>
       ) : null}
-      <section className="mt-6 rounded-3xl  bg-card p-5 sm:p-7">
+      <section id="save-report" className="mt-6 rounded-3xl bg-card p-5 sm:p-7">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase  text-[var(--brand-blue)]">
+          <p className="text-xs font-semibold uppercase text-[var(--brand-blue)]">
             Save & share
           </p>
           <h2 className="mt-2 text-xl font-semibold">
@@ -421,7 +412,7 @@ export default function ResultsView() {
               <input
                 readOnly
                 value={savedUrl}
-                className="min-w-0 flex-1 rounded-xl  bg-card px-3 py-2 text-sm"
+                className=" min-w-0 flex-1 text-sm"
               />
               <button
                 onClick={() => navigator.clipboard.writeText(savedUrl)}
@@ -433,8 +424,16 @@ export default function ResultsView() {
             <p className="mt-2 text-xs text-muted-foreground">
               {emailSent
                 ? "A copy of this report link was sent to your email."
-                : "The report is saved. Email delivery is unavailable or not configured; copy the public link above."}
+                : "The report is saved, but automatic delivery is not configured. You can still open an email draft with the public link."}
             </p>
+            {!emailSent && (
+              <a
+                href={`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("My LLM cost optimization report")}&body=${encodeURIComponent(`Here is my Tokenwise report: ${savedUrl}`)}`}
+                className="mt-3 inline-flex rounded-full bg-[var(--brand-blue)] px-4 py-2.5 text-xs font-semibold text-white"
+              >
+                Open email app
+              </a>
+            )}
           </div>
         ) : (
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -444,24 +443,24 @@ export default function ResultsView() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Work email"
-              className=" border-b border-border bg-transparent px-4 py-1 outline-none text-sm"
+              className="border-b p-1 text-sm"
             />
             <input
               value={company}
               onChange={(e) => setCompany(e.target.value)}
               placeholder="Company (optional)"
-              className="border-b border-border bg-transparent px-4 py-1 outline-none text-sm"
+              className="border-b p-1 text-sm"
             />
             <input
               value={role}
               onChange={(e) => setRole(e.target.value)}
               placeholder="Role (optional)"
-              className="border-b border-border bg-transparent px-4 py-1 outline-none text-sm"
+              className="border-b p-1 text-sm"
             />
             <select
               value={spendBand}
               onChange={(e) => setSpendBand(e.target.value)}
-              className="border-b border-border bg-transparent px-4 py-1 text-sm"
+              className=" border-b border-border bg-white  p-1 text-sm shadow-sm"
             >
               <option value="under-1k">Under $1k / month</option>
               <option value="1k-10k">$1k–$10k / month</option>
@@ -478,7 +477,7 @@ export default function ResultsView() {
                   className="mt-0.5 accent-[var(--brand-blue)]"
                 />
                 <span>
-                  I'm interested in a Tokenwise committed-capacity consultation.
+                  I'm interested in a Meterline committed-capacity consultation.
                   Please follow up with me.
                 </span>
               </label>
@@ -516,14 +515,9 @@ export default function ResultsView() {
       </section>
       <div
         data-pdf-exclude
-        className="mt-6 flex items-center justify-between rounded-2xl  p-5 "
+        className="mt-6 flex items-center justify-between rounded-2xl  "
       >
-        <div>
-          <p className="text-sm font-semibold">
-            Want to analyze another workload?
-          </p>
-          <p className="mt-1 text-xs ">Start with a fresh usage profile.</p>
-        </div>
+        
         <Link
           href="/analyze"
           className="rounded-full bg-card  px-4 py-2.5 text-xs font-semibold text-foreground"

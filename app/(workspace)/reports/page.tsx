@@ -25,7 +25,7 @@ export default function ReportsPage() {
         Your reports
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Reports saved from this browser. Public links can be shared with anyone.
+        Reports saved from this browser.
       </p>
       {reports.length ? (
         <div className="mt-7 space-y-3">

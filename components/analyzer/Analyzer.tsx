@@ -55,7 +55,7 @@ const blank = (id: string, provider?: string): WorkloadLine => {
 };
 
 const field =
-  "w-full border-border bg-transparent px-1 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground hover:border-ring";
+  "w-full  bg-transparent px-1 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground ";
 const label = "text-xs font-medium text-muted-foreground";
 
 const providerPalettes = [
@@ -78,21 +78,21 @@ const providerPalettes = [
     selected: "border-border ring-2 ring-ring/10",
   },
   {
-    card: "bg-[var(--brand-red)]",
+    card: "bg-[var(--brand-purple)]",
     icon: "bg-surface",
     accent: "text-[var(--brand-purple)]",
     selected: "border-border ring-2 ring-ring/10",
   },
   {
-    card: "bg-[var(--brand-red)]",
+    card: "bg-[var(--brand-cyan)]",
     icon: "bg-surface",
-    accent: "text-[var(--brand-pink)]",
+    accent: "text-[var(--brand-cyan)]",
     selected: "border-border ring-2 ring-ring/10",
   },
   {
-    card: "bg-[var(--brand-red)]",
+    card: "bg-[var(--brand-yellow)]",
     icon: "bg-surface",
-    accent: "text-muted-foreground",
+    accent: "text-[var(--brand-yellow)]",
     selected: "border-border ring-2 ring-ring/10",
   },
 ];
@@ -114,6 +114,19 @@ export default function Analyzer() {
     () => Array.from(new Set(models.map((model) => model.provider))),
     [],
   );
+  const providerLabels: Record<string, string> = {
+    openai: "OpenAI",
+    anthropic: "Anthropic",
+    gemini: "Google Gemini",
+    mistral: "Mistral",
+    deepseek: "DeepSeek",
+    groq: "GroqCloud",
+  };
+  const isInferred = (fieldName: string) => inferred.includes(fieldName);
+  const inferredBadge = (fieldName: string) =>
+    isInferred(fieldName) ? (
+      <span className="ml-2 rounded-full bg-warning px-2 py-0.5 text-[10px] font-medium text-warning-foreground">Inferred</span>
+    ) : null;
 
 
 
@@ -192,15 +205,17 @@ export default function Analyzer() {
         setInferred(data.inferredFields ?? []);
       setMode("manual");
       setNotice(
-        "Draft created. Review the extracted values and edit anything that needs correcting before analysis.",
+        data.source === "fallback"
+          ? (data.message || "A basic draft was created. Review inferred values before analysis.")
+          : "Draft created with AI. Review extracted values and edit anything that needs correcting before analysis.",
       );
     } catch (cause) {
       setError(
         cause instanceof Error
           ? cause.message
-          : "AI intake failed. You can continue with the manual form.",
+          : "AI intake failed. Please try again.",
       );
-      setMode("manual");
+      
     } finally {
       setBusy(false);
     }
@@ -267,7 +282,7 @@ export default function Analyzer() {
       <div className="mb-5 inline-flex rounded-full bg-card p-1">
         <button
           type="button"
-          onClick={() => setMode("manual")}
+          onClick={() => { setError(""); setMode("manual"); }}
           className={`min-w-max rounded-full px-4 py-2 text-xs font-semibold transition ${
             mode === "manual"
               ? "bg-secondary text-[var(--brand-blue)] "
@@ -278,7 +293,7 @@ export default function Analyzer() {
         </button>
         <button
           type="button"
-          onClick={() => setMode("plain")}
+          onClick={() => { setError(""); setMode("plain"); }}
           className={`min-w-max rounded-full px-4 py-2 text-xs font-semibold transition ${
             mode === "plain"
               ? "bg-secondary text-[var(--brand-blue)] "
@@ -303,9 +318,18 @@ export default function Analyzer() {
             onChange={(event) => setDescription(event.target.value)}
             maxLength={6000}
             rows={7}
-            placeholder="We run a support assistant on GPT-4-class models, around 40,000 chats per month. Prompts average 1,500 tokens and responses 300 tokens. About 30% of the prompt is a repeated system prefix..."
-            className="mt-5 w-full resize-y rounded-2xl bg-secondary px-4 py-3 text-sm leading-6 text-foreground outline-none transition placeholder:text-muted-foreground focus:border-[var(--brand-blue)] focus:ring-4 focus:ring-[var(--brand-blue)]/10"
+            placeholder="We run a support assistant on GPT-4-class models, around 40,000 chats per month. Prompts average 1,500 tokens and responses 300 tokens. About 30% of the prompt is a repeated system prefix"
+            className="mt-5 w-full resize-y rounded-2xl bg-secondary px-4 py-3 text-sm leading-6 text-foreground outline-none transition placeholder:text-muted-foreground  "
           />
+          {error && (
+            <div
+              role="alert"
+              className="mt-4 flex items-start gap-3 rounded-2xl bg-[#ff3b30]/[0.08] px-4 py-3.5 text-sm text-[#d70015] dark:bg-[#ff453a]/[0.12] dark:text-[#ff6961]"
+            >
+              <AlertCircle className="mt-0.5 size-4 shrink-0" />
+              <p className="leading-relaxed">{error}</p>
+            </div>
+          )}
           <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <span className="text-[11px] text-subtle-foreground">
               {description.length}/6000 characters · AI-assisted extraction only
@@ -324,7 +348,25 @@ export default function Analyzer() {
         </section>
       ) : (
         <div className="space-y-4">
-        <section className=" ">
+          {error && (
+            <div
+              role="alert"
+              className="flex items-start gap-3 rounded-2xl bg-[#ff3b30]/[0.08] px-4 py-3.5 text-sm text-[#d70015] dark:bg-[#ff453a]/[0.12] dark:text-[#ff6961]"
+            >
+              <AlertCircle className="mt-0.5 size-4 shrink-0" />
+              <p className="leading-relaxed">{error}</p>
+            </div>
+          )}
+          {notice && (
+            <div
+              role="status"
+              className="flex items-start gap-3 rounded-2xl bg-[#ff9f0a]/[0.10] px-4 py-3.5 text-sm text-[#9a6700] dark:bg-[#ff9f0a]/[0.12] dark:text-[#ffca70]"
+            >
+              <Info className="mt-0.5 size-4 shrink-0" />
+              <p className="leading-relaxed">{notice}</p>
+            </div>
+          )}
+          <section className=" ">
           <div className="flex items-end justify-between gap-3">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[.16em] text-subtle-foreground">Choose provider</p>
@@ -344,7 +386,7 @@ export default function Analyzer() {
               return (
                 <button key={provider} type="button" aria-pressed={active} onClick={() => chooseProvider(provider)} className={`group  min-w-[190px] flex-1 snap-start rounded-2xl  p-4  text-left transition duration-200      ${palette.card} `}>
                   <div className="mb-8">
-                    <h3 className="mt-5  font-semibold text-[26px] capitalize text-primary">{provider}</h3>
+                    <h3 className="mt-5  font-semibold text-[26px] capitalize text-white">{providerLabels[provider] ?? provider}</h3>
                     <p className="mt-1 text-[16px] text-primary-foreground">{count} {count === 1 ? "model" : "models"}</p>
 
                   </div>
@@ -405,11 +447,11 @@ export default function Analyzer() {
                         htmlFor={`model-${line.id}`}
                         className={`${label} w-40 shrink-0 sm:w-48`}
                       >
-                        Current model
+                        Current model {inferredBadge("modelId")}
                       </label>
                       <select
                         id={`model-${line.id}`}
-                        className={`${field} mt-0 min-w-0 max-w-[340px] cursor-pointer text-right`}
+                        className={`${field}  mt-0 min-w-0 max-w-[340px] cursor-pointer text-right`}
                         value={line.modelId}
                         onChange={(event) => {
                           const model = lineModels.find(
@@ -438,11 +480,11 @@ export default function Analyzer() {
                         htmlFor={`task-${line.id}`}
                         className={`${label} w-40 shrink-0 sm:w-48`}
                       >
-                        Task type
+                        Task type {inferredBadge("taskType")}
                       </label>
                       <select
                         id={`task-${line.id}`}
-                        className={`${field} mt-0 min-w-0 max-w-[340px] cursor-pointer text-right`}
+                        className={`${field}  mt-0 min-w-0 max-w-[340px] cursor-pointer text-right`}
                         value={line.taskType}
                         onChange={(event) =>
                           update(line.id, {
@@ -463,11 +505,11 @@ export default function Analyzer() {
                         htmlFor={`quality-${line.id}`}
                         className={`${label} w-40 shrink-0 sm:w-48`}
                       >
-                        Quality requirement
+                        Quality requirement {inferredBadge("qualityRequirement")}
                       </label>
                       <select
                         id={`quality-${line.id}`}
-                        className={`${field} mt-0 min-w-0 max-w-[340px] cursor-pointer text-right`}
+                        className={`${field}  mt-0 min-w-0 max-w-[340px] cursor-pointer text-right`}
                         value={line.qualityRequirement}
                         onChange={(event) =>
                           update(line.id, {
@@ -509,11 +551,11 @@ export default function Analyzer() {
                           htmlFor={`${key}-${line.id}`}
                           className={`${label} w-40 shrink-0 sm:w-48`}
                         >
-                          {title}
+                          {title} {inferredBadge(key)}
                         </label>
                         <input
                           id={`${key}-${line.id}`}
-                          className={`${field} mt-0 min-w-0 max-w-[340px] cursor-pointer text-right`}
+                          className={`${field} mt-0 min-w-0 max-w-[340px] text-right`}
                           type="number"
                           min={key === "requestsPerMonth" ? 1 : 0}
                           value={value}
@@ -533,7 +575,7 @@ export default function Analyzer() {
                   <div className="grid gap-5 border-t border-border pt-5 sm:grid-cols-2">
                     <label className={label}>
                       <span className="flex items-center justify-between gap-3">
-                        Repeated prefix share
+                        Repeated prefix share {inferredBadge("repeatedPrefixShare")}
                         <span className="font-semibold tabular-nums text-foreground">
                           {Math.round(line.repeatedPrefixShare * 100)}%
                         </span>
@@ -559,7 +601,7 @@ export default function Analyzer() {
 
                     <label className={label}>
                       <span className="flex items-center justify-between gap-3">
-                        Batch-eligible requests
+                        Batch-eligible requests {inferredBadge("batchEligibleShare")}
                         <span className="font-semibold tabular-nums text-foreground">
                           {Math.round(line.batchEligibleShare * 100)}%
                         </span>
@@ -589,7 +631,7 @@ export default function Analyzer() {
                 {inferred.length > 0 && index === 0 && (
                   <p className="mt-5 flex items-start gap-2 rounded-xl bg-warning px-3.5 py-3 text-xs leading-5 text-warning-foreground">
                     <Info className="mt-0.5 shrink-0" size={14} />
-                    AI inferred fields are marked for review:{" "}
+                    Inferred fields are marked for review:{" "}
                     {inferred.join(", ")}
                   </p>
                 )}
@@ -612,26 +654,6 @@ export default function Analyzer() {
           </button>
         </div>
       )}
-
-      {error && (
-  <div
-    role="alert"
-    className="mt-4 flex items-start gap-3 rounded-2xl bg-[#ff3b30]/[0.08] px-4 py-3.5 text-sm text-[#d70015] dark:bg-[#ff453a]/[0.12] dark:text-[#ff6961]"
-  >
-    <AlertCircle className="mt-0.5 size-4 shrink-0" />
-    <p className="leading-relaxed">{error}</p>
-  </div>
-)}
-
-{notice && (
-  <div
-    role="status"
-    className="mt-4 flex items-start gap-3 rounded-2xl bg-[#ff9f0a]/[0.10] px-4 py-3.5 text-sm text-[#9a6700] dark:bg-[#ff9f0a]/[0.12] dark:text-[#ffca70]"
-  >
-    <Info className="mt-0.5 size-4 shrink-0" />
-    <p className="leading-relaxed">{notice}</p>
-  </div>
-)}
 
       {mode === "manual" && (
         <div className="mt-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">

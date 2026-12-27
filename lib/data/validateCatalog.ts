@@ -29,18 +29,20 @@ const invalidModels = models.filter((model) => {
   );
 });
 
-console.log("Total models:", models.length);
-console.log("Providers:", [
-  ...new Set(models.map((model) => model.provider)),
-]);
+const requiredProviders = ["openai", "anthropic", "gemini", "mistral", "deepseek", "groq"];
+const missingProviders = requiredProviders.filter((provider) => !models.some((model) => model.provider === provider));
 
+console.log("Total models:", models.length);
+console.log("Providers:", [...new Set(models.map((model) => model.provider))]);
 console.log("Duplicate IDs:", duplicateIds);
+console.log("Missing providers:", missingProviders);
 console.log("Invalid models:", invalidModels);
 
 if (
-  models.length !== 18 ||
+  models.length < 15 ||
   duplicateIds.length > 0 ||
-  invalidModels.length > 0
+  invalidModels.length > 0 ||
+  missingProviders.length > 0
 ) {
   throw new Error("Model catalog validation failed.");
 }

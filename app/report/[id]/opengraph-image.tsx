@@ -22,7 +22,7 @@ export default async function Image({
 
     savings = Number(data?.report?.result?.annualSavings) || 0;
   } catch {
-    throw Error
+    savings = 0;
   }
   return new ImageResponse(
     (

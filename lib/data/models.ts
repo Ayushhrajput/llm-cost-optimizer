@@ -30,8 +30,8 @@ const getSpecs = (id: string, provider: Model["provider"]) => {
 
   if (provider === "anthropic")
     return {
-      contextWindow: 200_000,
-      maxOutputTokens: 64_000,
+      contextWindow: 1_000_000,
+      maxOutputTokens: 128_000,
       imageInput: true,
       audioInput: false,
       videoInput: false,
@@ -39,8 +39,8 @@ const getSpecs = (id: string, provider: Model["provider"]) => {
 
   if (provider === "openai")
     return {
-      contextWindow: 128_000,
-      maxOutputTokens: 32_000,
+      contextWindow: 1_050_000,
+      maxOutputTokens: 128_000,
       imageInput: true,
       audioInput: false,
       videoInput: false,
@@ -78,7 +78,7 @@ const getSpecs = (id: string, provider: Model["provider"]) => {
       contextWindow: 131_072,
       maxOutputTokens:
         id === "qwen-3-8-27b-groq" ? 16_384 : 65_536,
-      imageInput: false,
+      imageInput: id === "qwen-3-8-27b-groq",
       audioInput: false,
       videoInput: false,
     };
@@ -108,7 +108,7 @@ const getCaching = (
       writes: [{ duration: "5m", price: input * 1.25 }],
     };
 
-  if (provider === "openai" && id !== "gpt-5-nano")
+  if (provider === "openai" && id !== "gpt-6-luna")
     return {
       mode: "explicit",
       cachedInput,
@@ -177,7 +177,7 @@ const mk = (
           }),
       metadata: {
         source: evidence,
-        lastVerified: "2026-12-26",
+        lastVerified: "2026-12-27",
       },
     },
 
@@ -235,37 +235,35 @@ const catalog = [
     "https://developers.openai.com/api/docs/pricing",
     "Balanced high-capability model.", 54),
 
-  mk("gpt-5-nano", "GPT-5 nano", "openai", 0.05, 0.4, 0.005, 0.5,
-    "https://openai.com/index/introducing-gpt-5-for-developers/",
-    "Small, high-volume tasks."),
+  mk("gpt-6-luna", "GPT-6 Luna", "openai", 0.1, 0.5, 0.01, 0.5,
+    "https://developers.openai.com/api/docs/models",
+    "Cost-efficient model for focused, high-volume tasks."),
 
   mk("claude-fable-5-2", "Claude Fable 5.2", "anthropic", 8, 40, 0.2, 0.5,
     "https://claude.com/pricing",
     "Long-horizon agentic frontier model.", 62),
 
-  mk("claude-sonnet-5-5", "Claude Sonnet 5.5", "anthropic", 2, 10, 0.1, 0.5,
-    "https://claude.com/pricing",
-    "Balanced coding and knowledge work.", 52),
+  mk("claude-sonnet-5-6", "Claude Sonnet 5.6", "anthropic", 2, 10, 0.1, 0.5,
+    "https://platform.claude.com/docs/en/models/overview",
+    "Balanced coding and knowledge work."),
 
   mk("claude-haiku-5-5", "Claude Haiku 5.5", "anthropic", 0.1, 0.5, 0.01, 0.5,
     "https://claude.com/pricing",
     "Fast low-cost model."),
 
-  mk("gemini-4-carbon", "Gemini 4 Carbon", "gemini", 4, 20, 0.2, 0.5,
-    "https://cloud.google.com/model-garden/pricing",
-    "High-capability model for complex, long-horizon tasks.", 55),
+  mk("gemini-4-carbon", "Gemini 4 Carbon", "gemini", 4, 20, 0.2, undefined,
+    "https://ai.google.dev/gemini-api/docs/pricing",
+    "Flagship model for deep reasoning and long-horizon work."),
 
   mk("gemini-4-neon", "Gemini 4 Neon", "gemini", 3, 15, 0.15, undefined,
-    "https://cloud.google.com/model-garden/pricing",
-    "Frontier model for fast end-to-end task completion.", 59),
+    "https://ai.google.dev/gemini-api/docs/pricing",
+    "Balanced model for coding, agents, and everyday reasoning."),
 
-  mk("gemini-4-hydrogen", "Gemini 4 Hydrogen", "gemini", 1.5, 7.5, 0.075, undefined,
-    "https://cloud.google.com/model-garden/pricing",
-    "Efficient model for everyday coding and agentic workflows.", 50),
+  mk("gemini-4-hydrogen", "Gemini 4 Hydrogen", "gemini", 1.5, 7.5, 0.075, 0.5,
+    "https://ai.google.dev/gemini-api/docs/pricing",
+    "Efficient model for fast everyday and high-volume workloads."),
 
-  mk("gemini-3-1-flash-lite", "Gemini 3.1 Flash-Lite", "gemini", 0.25, 1.5, 0.025, undefined,
-    "https://cloud.google.com/model-garden/pricing",
-    "Small, cost-efficient model for high-volume workloads."),
+  
 
   mk("mistral-large-4", "Mistral Large 4", "mistral", 0.7, 2.1, 0.07, 0.5,
     "https://docs.mistral.ai/inference/pricing",
@@ -279,15 +277,15 @@ const catalog = [
     "https://docs.mistral.ai/inference/pricing",
     "Small edge-oriented model."),
 
-  mk("deepseek-v4-pro", "DeepSeek V4 Pro", "deepseek", 1.32, 3.96, 0.044, undefined,
-    "https://api-docs.deepseek.com/quick_start/pricing/",
-    "Peak rate used; off-peak rates can be lower."),
-
   mk("deepseek-flash", "DeepSeek V4.1 Flash 1214", "deepseek", 0.3, 1.2, 0.006, undefined,
     "https://api-docs.deepseek.com/quick_start/pricing/",
     "Peak rate used; cache-hit rates differ.", 38),
 
-  mk("openai-gpt-oss-120b-groq", "GPT OSS 120B (Groq)", "groq", 0.33, 0.71, undefined, undefined,
+  mk("deepseek-v4-pro", "DeepSeek V4 Pro 0813", "deepseek", 1.32, 3.96, 0.044, undefined,
+    "https://api-docs.deepseek.com/quick_start/pricing/",
+    "Current pricing table lists this SKU; verify serving/routing status before production use."),
+
+  mk("openai-gpt-oss-120b-groq", "GPT OSS 120B (Groq)", "groq", 0.33, 0.71, 0.17, undefined,
     "https://console.groq.com/docs/models",
     "Production open-weight flagship hosted on GroqCloud."),
 
@@ -295,7 +293,7 @@ const catalog = [
     "https://console.groq.com/docs/models",
     "Preview open-weight model on GroqCloud; availability may change."),
 
-  mk("openai-gpt-oss-20b-groq", "GPT OSS 20B (Groq)", "groq", 0.17, 0.36, undefined, undefined,
+  mk("openai-gpt-oss-20b-groq", "GPT OSS 20B (Groq)", "groq", 0.17, 0.36, 0.09, undefined,
     "https://console.groq.com/docs/models",
     "Lower-cost production open-weight model hosted on GroqCloud."),
 ];
@@ -332,15 +330,17 @@ export const models: Model[] = catalog.map((model) => ({
           ? "Mistral Small 4 launch; AA LCR and LiveCodeBench evidence"
           : q.source,
 
-    tier: /gpt-5-nano|claude-haiku-5-5|gemini-3-1-flash-lite|ministral-3-3b|openai-gpt-oss-20b-groq/i.test(
+    tier: /gpt-6-luna|claude-haiku-5-5|gemini-4-hydrogen|ministral-3-3b|openai-gpt-oss-20b-groq/i.test(
       model.id
     )
       ? "small"
-      : /gemini-4-carbon|mistral-large-4|deepseek-v4-pro|openai-gpt-oss-120b-groq/i.test(
+      : /gemini-4-carbon|mistral-large-4|deepseek-v4-pro|openai-gpt-oss-120b-groq|gpt-6.3-astra/i.test(
             model.id
           )
         ? "frontier"
-        : q.tier,
+        : model.id === "gemini-4-neon"
+          ? "mid-tier"
+          : q.tier,
   })),
 }));
 

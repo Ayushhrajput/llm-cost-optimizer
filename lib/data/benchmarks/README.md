@@ -10,7 +10,7 @@
 
 ## Run real evaluations
 1. Apply `supabase/migrations/202612240001_create_benchmark_results.sql`.
-2. Configure server-only `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `BENCHMARK_RUNNER_SECRET`.
+2. For optional live benchmark execution, configure the relevant server-only provider key (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `MISTRAL_API_KEY`, `DEEPSEEK_API_KEY`, and/or `GROQ_API_KEY`), plus `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `BENCHMARK_RUNNER_SECRET`. This runner is disabled by default and is not used by the deterministic cost engine. Provider adapters are available for all six catalog providers.
 3. Send `POST /api/benchmarks/run` with `Authorization: Bearer <BENCHMARK_RUNNER_SECRET>` and JSON:
    `{ "modelIds": ["<catalog-model-id>"], "taskTypes": ["chat"] }`
 4. Only successful provider generations are scored and persisted. Failed requests fail the run; they do not create placeholder scores.

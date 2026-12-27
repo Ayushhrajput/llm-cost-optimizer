@@ -71,12 +71,12 @@ export default function AppSidebar({
           }
         `}
       >
-        <div className="flex h-[76px] shrink-0 items-center justify-between px-5">
-          <div
-            className={`flex items-center gap-3 overflow-hidden transition-all duration-300 ${
-              collapsed ? "w-0 opacity-0" : "w-full opacity-100"
-            }`}
-          ></div>
+        <div className="flex h-[76px] shrink-0 items-center justify-between px-4">
+          <Link href="/" aria-label="Tokenwise home" className={`flex min-w-0 items-center gap-3 overflow-hidden transition-all duration-300 ${collapsed ? "md:w-0 md:opacity-0" : "w-full opacity-100"}`}>
+            
+            <span className="truncate text-[17px] font-semibold tracking-[-.04em] text-[#1d1d1f]">Tokenwise</span>
+          </Link>
+          
 
           <button
             onClick={() => {
@@ -113,9 +113,7 @@ export default function AppSidebar({
 
         <nav className="mt-5 flex-1 space-y-1 px-3">
           {links.map(({ href, label, icon: Icon }) => {
-            const active =
-              pathname === href ||
-              (href === "/analyze" && pathname === "/");
+            const active = pathname === href || pathname.startsWith(`${href}/`);
 
             return (
               <Link

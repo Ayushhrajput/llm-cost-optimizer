@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import "./globals.css";
 
 
@@ -6,11 +7,14 @@ export const metadata: Metadata = {
   title: "Tokenwise",
   description:
     "Analyze your LLM workloads, compare model pricing, and discover opportunities to reduce AI costs without compromising quality.",
+  icons: { icon: "/tokenwise-mark.svg", shortcut: "/tokenwise-mark.svg" },
 };
 
 export default function RootLayout({
   children,
-}: LayoutProps<"/">) {
+}: {
+  children: ReactNode;
+}) {
   return (
     <html
       lang="en"
